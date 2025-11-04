@@ -1,0 +1,170 @@
+# Azure Pipelines Configuration for Security Compliance Scanning
+# Save this file as azure-pipelines.yml
+
+trigger:
+  branches:
+    include:
+      - main
+      - production
+  tags:
+    include:
+      - deploy-*
+
+pr:
+  branches:
+    include:
+      - main
+      - production
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  pythonVersion: '3.11'
+  targetDomain: 'example.com'  # Override with pipeline variables
+  complianceThreshold: '75'
+
+stages:
+  - stage: ComplianceScan
+    displayName: 'Security Compliance Scan'
+    jobs:
+      - job: RunComplianceScan
+        displayName: 'Run Compliance Scan'
+        steps:
+          - task: UsePythonVersion@0
+            displayName: 'Set Python version'
+            inputs:
+              versionSpec: '$(pythonVersion)'
+              addToPath: true
+
+          - script: |
+              python -m pip install --upgrade pip
+              pip install -r requirements.txt
+            displayName: 'Install dependencies'
+
+          - script: |
+              python cli.py \
+                --target "$(targetDomain)" \
+                --threshold $(complianceThreshold) \
+                --format junit \
+                --output compliance-results.xml \
+                --verbose
+            displayName: 'Run compliance scan'
+            env:
+              TARGET_DOMAIN: $(targetDomain)
+
+          - task: PublishTestResults@2
+            displayName: 'Publish test results'
+            condition: always()
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: 'compliance-results.xml'
+              testRunTitle: 'Compliance Scan Results'
+              failTaskOnFailedTests: true
+
+          - script: |
+              python cli.py \
+                --target "$(targetDomain)" \
+                --format json \
+                --output compliance-report.json
+            displayName: 'Generate JSON report'
+            condition: always()
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish compliance reports'
+            condition: always()
+            inputs:
+              pathToPublish: '$(System.DefaultWorkingDirectory)'
+              artifactName: 'compliance-reports'
+              includeRootFolder: false
+              publishLocation: 'Container'
+
+      - job: ComplianceScanDocker
+        displayName: 'Run Compliance Scan (Docker)'
+        condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')
+        steps:
+          - task: Docker@2
+            displayName: 'Build Docker image'
+            inputs:
+              command: 'build'
+              Dockerfile: 'Dockerfile'
+              tags: 'compliance-scanner:$(Build.BuildId)'
+
+          - script: |
+              docker run --rm compliance-scanner:$(Build.BuildId) \
+                python cli.py --target "$(targetDomain)" --threshold $(complianceThreshold) --verbose
+            displayName: 'Run scan in Docker'
+
+  - stage: PublishResults
+    displayName: 'Publish and Notify'
+    dependsOn: ComplianceScan
+    condition: always()
+    jobs:
+      - job: NotifyResults
+        displayName: 'Process and Notify Results'
+        steps:
+          - task: DownloadBuildArtifacts@0
+            displayName: 'Download compliance reports'
+            inputs:
+              buildType: 'current'
+              downloadType: 'single'
+              artifactName: 'compliance-reports'
+              downloadPath: '$(System.DefaultWorkingDirectory)'
+
+          - powershell: |
+              $report = Get-Content compliance-reports/compliance-report.json | ConvertFrom-Json
+              $passed = if ($report.passed) { "✅ PASSED" } else { "❌ FAILED" }
+
+              Write-Host "========================================="
+              Write-Host "COMPLIANCE SCAN SUMMARY"
+              Write-Host "========================================="
+              Write-Host "Target: $($report.results.target)"
+              Write-Host "Overall Score: $($report.results.overall_score)/100"
+              Write-Host "Status: $($report.results.status)"
+              Write-Host "Result: $passed"
+              Write-Host "========================================="
+
+              # Set output variables
+              Write-Host "##vso[task.setvariable variable=complianceScore]$($report.results.overall_score)"
+              Write-Host "##vso[task.setvariable variable=compliancePassed]$($report.passed)"
+            displayName: 'Parse compliance results'
+            condition: always()
+
+          # Uncomment to send email notifications
+          # - task: SendEmail@1
+          #   condition: failed()
+          #   inputs:
+          #     To: 'security@example.com'
+          #     Subject: 'Compliance Scan Failed for $(targetDomain)'
+          #     Body: 'The compliance scan failed. Please review the results in Azure Pipelines.'
+
+# Scheduled pipeline (runs daily)
+schedules:
+  - cron: "0 2 * * *"  # Run at 2 AM daily
+    displayName: 'Nightly compliance scan'
+    branches:
+      include:
+        - main
+    always: true
+
+# Multi-stage template example
+# Create this as a separate file: templates/compliance-scan-template.yml
+# parameters:
+#   - name: targetDomain
+#     type: string
+#     default: 'example.com'
+#   - name: threshold
+#     type: number
+#     default: 75
+#
+# steps:
+#   - task: UsePythonVersion@0
+#     inputs:
+#       versionSpec: '3.11'
+#
+#   - script: pip install -r requirements.txt
+#     displayName: 'Install dependencies'
+#
+#   - script: |
+#       python cli.py --target ${{ parameters.targetDomain }} --threshold ${{ parameters.threshold }} --verbose
+#     displayName: 'Run compliance scan'

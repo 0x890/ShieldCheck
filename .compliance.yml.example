@@ -1,0 +1,51 @@
+# Compliance Scanner Configuration File
+# Copy this file to .compliance.yml and customize for your needs
+
+# Target domain or IP address to scan
+target: example.com
+
+# Scans to run (default: all)
+# Options: ssl_certificate, network_recon, server_security, software_security, gdpr_compliance, pci_dss_compliance
+scans:
+  - ssl_certificate
+  - network_recon
+  - server_security
+  - gdpr_compliance
+
+# Minimum acceptable score (0-100)
+# Scans scoring below this threshold will be considered failures
+threshold: 75
+
+# Output format: json, text, or junit
+format: text
+
+# Output file path (optional, default: stdout)
+# output: compliance-report.json
+
+# When to consider the scan as failed:
+# - overall: Based on overall score (default)
+# - any: If any individual module fails
+# - critical: Only if critical issues are found
+fail_on: overall
+
+# Specific checks to ignore in pass/fail determination
+# This is useful for known issues or exceptions
+ignore_checks:
+  # - "Weak cipher suite detected"
+  # - "Server version disclosed in headers"
+
+# CI/CD-specific settings
+cicd:
+  # Fail build if score drops below threshold
+  fail_build: true
+
+  # Compare against baseline (optional)
+  # baseline_file: .compliance-baseline.json
+
+  # Allow score to drop by this amount without failing
+  # tolerance: 5
+
+# Notification settings (future feature)
+# notifications:
+#   slack_webhook: https://hooks.slack.com/services/YOUR/WEBHOOK/URL
+#   email: security@example.com

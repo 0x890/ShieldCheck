@@ -1,0 +1,192 @@
+// Jenkins Pipeline for Security Compliance Scanning
+// Save this file as Jenkinsfile in your repository root
+
+pipeline {
+    agent any
+
+    parameters {
+        string(name: 'TARGET_DOMAIN', defaultValue: 'example.com', description: 'Target domain to scan')
+        string(name: 'COMPLIANCE_THRESHOLD', defaultValue: '75', description: 'Minimum compliance score')
+        choice(name: 'SCAN_TYPE', choices: ['all', 'ssl_only', 'network_only'], description: 'Type of scan to run')
+    }
+
+    environment {
+        PYTHON_VERSION = '3.11'
+        VENV_DIR = 'venv'
+    }
+
+    stages {
+        stage('Setup') {
+            steps {
+                echo 'Setting up Python environment...'
+                sh '''
+                    python3 --version
+                    python3 -m venv ${VENV_DIR}
+                    . ${VENV_DIR}/bin/activate
+                    pip install --upgrade pip
+                    pip install -r requirements.txt
+                '''
+            }
+        }
+
+        stage('Compliance Scan') {
+            steps {
+                echo "Running compliance scan for ${params.TARGET_DOMAIN}"
+
+                script {
+                    def scanArgs = "--target ${params.TARGET_DOMAIN} --threshold ${params.COMPLIANCE_THRESHOLD}"
+
+                    // Add specific scans based on parameter
+                    if (params.SCAN_TYPE == 'ssl_only') {
+                        scanArgs += " --scans ssl_certificate"
+                    } else if (params.SCAN_TYPE == 'network_only') {
+                        scanArgs += " --scans network_recon"
+                    }
+
+                    sh """
+                        . ${VENV_DIR}/bin/activate
+                        python cli.py ${scanArgs} \
+                            --format junit \
+                            --output compliance-results.xml \
+                            --verbose
+                    """
+                }
+            }
+        }
+
+        stage('Generate Reports') {
+            steps {
+                echo 'Generating detailed compliance reports...'
+
+                sh """
+                    . ${VENV_DIR}/bin/activate
+
+                    # JSON report
+                    python cli.py \
+                        --target ${params.TARGET_DOMAIN} \
+                        --format json \
+                        --output compliance-report.json || true
+
+                    # Text report
+                    python cli.py \
+                        --target ${params.TARGET_DOMAIN} \
+                        --format text \
+                        --output compliance-report.txt || true
+                """
+            }
+        }
+
+        stage('Publish Results') {
+            steps {
+                // Publish JUnit test results
+                junit allowEmptyResults: true, testResults: 'compliance-results.xml'
+
+                // Archive reports
+                archiveArtifacts artifacts: 'compliance-*.{xml,json,txt}', allowEmptyArchive: true
+
+                // Read and display summary
+                script {
+                    if (fileExists('compliance-report.json')) {
+                        def report = readJSON file: 'compliance-report.json'
+                        def passed = report.passed ? '✅ PASSED' : '❌ FAILED'
+
+                        echo """
+                        ========================================
+                        COMPLIANCE SCAN SUMMARY
+                        ========================================
+                        Target: ${report.results.target}
+                        Overall Score: ${report.results.overall_score}/100
+                        Status: ${report.results.status}
+                        Result: ${passed}
+                        ========================================
+                        """
+
+                        // Set build description
+                        currentBuild.description = "Score: ${report.results.overall_score}/100 - ${passed}"
+
+                        // Fail build if compliance check failed
+                        if (!report.passed) {
+                            error("Compliance scan failed: ${report.reason}")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Cleaning up...'
+            cleanWs(deleteDirs: true, patterns: [[pattern: 'venv/**', type: 'INCLUDE']])
+        }
+
+        success {
+            echo '✅ Compliance scan completed successfully!'
+
+            // Send notification (example with email)
+            // emailext(
+            //     subject: "Compliance Scan Passed: ${params.TARGET_DOMAIN}",
+            //     body: "The compliance scan for ${params.TARGET_DOMAIN} passed with a score above ${params.COMPLIANCE_THRESHOLD}.",
+            //     to: "security@example.com"
+            // )
+        }
+
+        failure {
+            echo '❌ Compliance scan failed!'
+
+            // Send notification (example with email)
+            // emailext(
+            //     subject: "Compliance Scan Failed: ${params.TARGET_DOMAIN}",
+            //     body: "The compliance scan for ${params.TARGET_DOMAIN} failed. Please review the results.",
+            //     to: "security@example.com"
+            // )
+        }
+    }
+}
+
+// Alternative: Using Docker
+// Uncomment this pipeline definition to use Docker instead
+
+/*
+pipeline {
+    agent {
+        docker {
+            image 'python:3.11'
+            args '-v $PWD:/app -w /app'
+        }
+    }
+
+    parameters {
+        string(name: 'TARGET_DOMAIN', defaultValue: 'example.com', description: 'Target domain to scan')
+        string(name: 'COMPLIANCE_THRESHOLD', defaultValue: '75', description: 'Minimum compliance score')
+    }
+
+    stages {
+        stage('Install Dependencies') {
+            steps {
+                sh 'pip install -r requirements.txt'
+            }
+        }
+
+        stage('Run Compliance Scan') {
+            steps {
+                sh """
+                    python cli.py \
+                        --target ${params.TARGET_DOMAIN} \
+                        --threshold ${params.COMPLIANCE_THRESHOLD} \
+                        --format junit \
+                        --output compliance-results.xml \
+                        --verbose
+                """
+            }
+        }
+
+        stage('Publish Results') {
+            steps {
+                junit 'compliance-results.xml'
+                archiveArtifacts 'compliance-results.xml'
+            }
+        }
+    }
+}
+*/

@@ -1,0 +1,136 @@
+# GitHub Actions Workflow for Security Compliance Scanning
+# Save this file as .github/workflows/compliance-scan.yml
+
+name: Security Compliance Scan
+
+on:
+  # Run on every deployment
+  deployment:
+
+  # Run on push to main branch
+  push:
+    branches:
+      - main
+      - production
+
+  # Run on pull requests
+  pull_request:
+    branches:
+      - main
+
+  # Allow manual triggers
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Target domain to scan'
+        required: true
+        default: 'example.com'
+
+jobs:
+  compliance-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run compliance scan
+        env:
+          TARGET_DOMAIN: ${{ secrets.TARGET_DOMAIN || github.event.inputs.target || 'example.com' }}
+        run: |
+          python cli.py \
+            --target "$TARGET_DOMAIN" \
+            --threshold 75 \
+            --format junit \
+            --output compliance-results.xml \
+            --verbose
+
+      - name: Publish test results
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
+        with:
+          files: compliance-results.xml
+          check_name: Compliance Test Results
+
+      - name: Upload compliance report
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: compliance-report
+          path: compliance-results.xml
+
+      - name: Generate detailed report
+        if: always()
+        run: |
+          python cli.py \
+            --target "$TARGET_DOMAIN" \
+            --format json \
+            --output compliance-report.json
+
+      - name: Upload JSON report
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: compliance-json-report
+          path: compliance-report.json
+
+      - name: Comment PR with results
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const fs = require('fs');
+            const report = JSON.parse(fs.readFileSync('compliance-report.json', 'utf8'));
+
+            const comment = `## 🔒 Security Compliance Scan Results
+
+            **Target:** ${report.results.target}
+            **Overall Score:** ${report.results.overall_score}/100 (${report.results.status})
+            **Status:** ${report.passed ? '✅ PASSED' : '❌ FAILED'}
+
+            ### Module Scores:
+            ${Object.entries(report.results.results).map(([name, data]) => {
+              if (data.score !== undefined) {
+                return `- **${name}**: ${data.score}/100`;
+              }
+            }).filter(Boolean).join('\n')}
+
+            ${report.passed ? '' : '⚠️ This PR does not meet the minimum compliance threshold.'}
+            `;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+# Alternative: Using Docker
+# Uncomment this job and comment out the above if you prefer using Docker
+
+# compliance-scan-docker:
+#   runs-on: ubuntu-latest
+#
+#   steps:
+#     - name: Checkout code
+#       uses: actions/checkout@v3
+#
+#     - name: Build Docker image
+#       run: docker build -t compliance-scanner .
+#
+#     - name: Run compliance scan in Docker
+#       env:
+#         TARGET_DOMAIN: ${{ secrets.TARGET_DOMAIN }}
+#       run: |
+#         docker run --rm \
+#           compliance-scanner \
+#           python cli.py --target "$TARGET_DOMAIN" --threshold 75 --verbose

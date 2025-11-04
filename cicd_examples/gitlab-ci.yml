@@ -1,0 +1,131 @@
+# GitLab CI/CD Pipeline for Security Compliance Scanning
+# Save this file as .gitlab-ci.yml
+
+stages:
+  - test
+  - deploy
+  - compliance
+
+variables:
+  PYTHON_VERSION: "3.11"
+  TARGET_DOMAIN: "example.com"  # Override with CI/CD variables
+  COMPLIANCE_THRESHOLD: "75"
+
+# Compliance scan job
+compliance-scan:
+  stage: compliance
+  image: python:${PYTHON_VERSION}
+
+  before_script:
+    - pip install -r requirements.txt
+
+  script:
+    - echo "Running compliance scan for ${TARGET_DOMAIN}"
+    - |
+      python cli.py \
+        --target "${TARGET_DOMAIN}" \
+        --threshold ${COMPLIANCE_THRESHOLD} \
+        --format junit \
+        --output compliance-results.xml \
+        --verbose
+
+  after_script:
+    # Generate JSON report for artifacts
+    - |
+      python cli.py \
+        --target "${TARGET_DOMAIN}" \
+        --format json \
+        --output compliance-report.json || true
+
+  artifacts:
+    when: always
+    reports:
+      junit: compliance-results.xml
+    paths:
+      - compliance-results.xml
+      - compliance-report.json
+    expire_in: 30 days
+
+  # Run on deployments and main branch
+  only:
+    - main
+    - production
+    - deploy
+
+# Compliance scan for merge requests
+compliance-scan-mr:
+  stage: test
+  image: python:${PYTHON_VERSION}
+
+  before_script:
+    - pip install -r requirements.txt
+
+  script:
+    - echo "Running compliance scan for merge request"
+    - |
+      python cli.py \
+        --target "${TARGET_DOMAIN}" \
+        --threshold ${COMPLIANCE_THRESHOLD} \
+        --format text \
+        --verbose
+
+  artifacts:
+    when: always
+    reports:
+      junit: compliance-results.xml
+
+  only:
+    - merge_requests
+
+  # Allow failure for merge requests (warning only)
+  allow_failure: true
+
+# Scheduled compliance scan (runs daily)
+compliance-scan-scheduled:
+  stage: compliance
+  image: python:${PYTHON_VERSION}
+
+  before_script:
+    - pip install -r requirements.txt
+
+  script:
+    - echo "Running scheduled compliance scan"
+    - |
+      python cli.py \
+        --target "${TARGET_DOMAIN}" \
+        --threshold ${COMPLIANCE_THRESHOLD} \
+        --format json \
+        --output compliance-report-$(date +%Y%m%d).json \
+        --verbose
+
+  artifacts:
+    when: always
+    paths:
+      - compliance-report-*.json
+    expire_in: 90 days
+
+  only:
+    - schedules
+
+# Using Docker (alternative)
+compliance-scan-docker:
+  stage: compliance
+  image: docker:latest
+
+  services:
+    - docker:dind
+
+  before_script:
+    - docker build -t compliance-scanner .
+
+  script:
+    - |
+      docker run --rm \
+        compliance-scanner \
+        python cli.py --target "${TARGET_DOMAIN}" --threshold ${COMPLIANCE_THRESHOLD} --verbose
+
+  only:
+    - main
+
+  # Uncomment to use this job instead
+  when: manual

@@ -1,0 +1,153 @@
+# CircleCI Configuration for Security Compliance Scanning
+# Save this file as .circleci/config.yml
+
+version: 2.1
+
+# Define reusable commands
+commands:
+  install-dependencies:
+    description: "Install Python dependencies"
+    steps:
+      - run:
+          name: Install dependencies
+          command: |
+            pip install --upgrade pip
+            pip install -r requirements.txt
+
+  run-compliance-scan:
+    description: "Run compliance scan"
+    parameters:
+      target:
+        type: string
+        default: "example.com"
+      threshold:
+        type: string
+        default: "75"
+      format:
+        type: string
+        default: "junit"
+    steps:
+      - run:
+          name: Run compliance scan
+          command: |
+            python cli.py \
+              --target << parameters.target >> \
+              --threshold << parameters.threshold >> \
+              --format << parameters.format >> \
+              --output compliance-results.xml \
+              --verbose
+
+# Define jobs
+jobs:
+  compliance-scan:
+    docker:
+      - image: cimg/python:3.11
+    steps:
+      - checkout
+      - install-dependencies
+      - run-compliance-scan:
+          target: ${TARGET_DOMAIN:-example.com}
+          threshold: "75"
+          format: "junit"
+      - store_test_results:
+          path: compliance-results.xml
+      - store_artifacts:
+          path: compliance-results.xml
+          destination: compliance-results
+
+  compliance-scan-json:
+    docker:
+      - image: cimg/python:3.11
+    steps:
+      - checkout
+      - install-dependencies
+      - run:
+          name: Run compliance scan (JSON output)
+          command: |
+            python cli.py \
+              --target ${TARGET_DOMAIN:-example.com} \
+              --threshold 75 \
+              --format json \
+              --output compliance-report.json \
+              --verbose
+      - store_artifacts:
+          path: compliance-report.json
+          destination: compliance-report
+
+  compliance-scan-docker:
+    machine:
+      image: ubuntu-2204:2023.07.1
+    steps:
+      - checkout
+      - run:
+          name: Build Docker image
+          command: docker build -t compliance-scanner .
+      - run:
+          name: Run compliance scan in Docker
+          command: |
+            docker run --rm \
+              compliance-scanner \
+              python cli.py --target ${TARGET_DOMAIN:-example.com} --threshold 75 --verbose
+
+# Define workflows
+workflows:
+  version: 2
+
+  # Run on every commit
+  commit-workflow:
+    jobs:
+      - compliance-scan:
+          context: security-scanning
+          filters:
+            branches:
+              only:
+                - main
+                - production
+
+  # Run on pull requests
+  pull-request-workflow:
+    jobs:
+      - compliance-scan:
+          context: security-scanning
+          filters:
+            branches:
+              ignore:
+                - main
+                - production
+
+  # Scheduled daily scan
+  nightly-compliance:
+    triggers:
+      - schedule:
+          cron: "0 2 * * *"  # Run at 2 AM daily
+          filters:
+            branches:
+              only:
+                - main
+    jobs:
+      - compliance-scan-json:
+          context: security-scanning
+
+  # Manual deployment scan
+  deployment-scan:
+    jobs:
+      - compliance-scan:
+          context: security-scanning
+          filters:
+            tags:
+              only: /^deploy-.*/
+
+# Orb version (alternative using Python orb)
+# Uncomment to use CircleCI Python orb
+
+# orbs:
+#   python: circleci/python@2.1.1
+#
+# workflows:
+#   compliance-workflow:
+#     jobs:
+#       - python/test:
+#           args: "--custom-arg"
+#           pkg-manager: pip
+#           test-tool: pytest
+#           version: "3.11"
