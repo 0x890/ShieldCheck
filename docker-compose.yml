@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  compliance-tool:
+    build: .
+    container_name: compliance-scanner
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    networks:
+      - compliance-net
+
+networks:
+  compliance-net:
+    driver: bridge

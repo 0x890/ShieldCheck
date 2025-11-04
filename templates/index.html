@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compliance Assessment Tool - Professional Security Scanner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#667eea',
+                        secondary: '#764ba2',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-5xl font-bold text-white mb-4 drop-shadow-lg">
+                🛡️ Compliance Assessment Tool
+            </h1>
+            <p class="text-xl text-white/90 font-light">
+                Professional Security & Compliance Scanner
+            </p>
+        </div>
+
+        <!-- Scan Form -->
+        <div id="scanForm" class="bg-white rounded-2xl shadow-2xl p-8 mb-8">
+            <div class="mb-6">
+                <label class="block text-gray-700 text-lg font-semibold mb-3">
+                    Target Domain or IP Address
+                </label>
+                <input
+                    type="text"
+                    id="target"
+                    placeholder="example.com or 192.168.1.1"
+                    class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all text-lg"
+                    required
+                >
+            </div>
+
+            <div class="mb-8">
+                <label class="block text-gray-700 text-lg font-semibold mb-4">
+                    Select Security Scans
+                </label>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                    <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all">
+                        <input type="checkbox" id="network_recon" value="network_recon" checked class="w-5 h-5 text-primary rounded focus:ring-2 focus:ring-primary">
+                        <span class="ml-3 text-gray-700 font-medium">
+                            <span class="text-2xl mr-2">🌐</span>Network Reconnaissance
+                        </span>
+                    </label>
+
+                    <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all">
+                        <input type="checkbox" id="ssl_certificate" value="ssl_certificate" checked class="w-5 h-5 text-primary rounded focus:ring-2 focus:ring-primary">
+                        <span class="ml-3 text-gray-700 font-medium">
+                            <span class="text-2xl mr-2">🔐</span>SSL Certificate
+                        </span>
+                    </label>
+
+                    <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all">
+                        <input type="checkbox" id="server_security" value="server_security" checked class="w-5 h-5 text-primary rounded focus:ring-2 focus:ring-primary">
+                        <span class="ml-3 text-gray-700 font-medium">
+                            <span class="text-2xl mr-2">🔒</span>Server Security
+                        </span>
+                    </label>
+
+                    <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all">
+                        <input type="checkbox" id="software_security" value="software_security" checked class="w-5 h-5 text-primary rounded focus:ring-2 focus:ring-primary">
+                        <span class="ml-3 text-gray-700 font-medium">
+                            <span class="text-2xl mr-2">💻</span>Software Security
+                        </span>
+                    </label>
+
+                    <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all">
+                        <input type="checkbox" id="gdpr" value="gdpr" checked class="w-5 h-5 text-primary rounded focus:ring-2 focus:ring-primary">
+                        <span class="ml-3 text-gray-700 font-medium">
+                            <span class="text-2xl mr-2">🇪🇺</span>GDPR Compliance
+                        </span>
+                    </label>
+
+                    <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all">
+                        <input type="checkbox" id="pci_dss" value="pci_dss" checked class="w-5 h-5 text-primary rounded focus:ring-2 focus:ring-primary">
+                        <span class="ml-3 text-gray-700 font-medium">
+                            <span class="text-2xl mr-2">💳</span>PCI DSS
+                        </span>
+                    </label>
+
+                </div>
+            </div>
+
+            <button
+                onclick="startScan()"
+                class="w-full bg-gradient-to-r from-primary to-secondary text-white py-4 px-6 rounded-lg font-semibold text-lg hover:shadow-xl hover:scale-105 transition-all duration-200 flex items-center justify-center gap-3"
+            >
+                <span class="text-2xl">🚀</span>
+                Start Comprehensive Assessment
+            </button>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="hidden bg-white rounded-2xl shadow-2xl p-12 text-center">
+            <div class="flex flex-col items-center">
+                <div class="w-20 h-20 border-8 border-primary/30 border-t-primary rounded-full animate-spin mb-6"></div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Scanning in Progress...</h3>
+                <p class="text-gray-600">Analyzing security posture and compliance status</p>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="hidden">
+
+            <!-- Overall Score Card -->
+            <div class="bg-white rounded-2xl shadow-2xl p-8 mb-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6">Overall Compliance Score</h2>
+                    <div class="flex items-center justify-center mb-6">
+                        <div class="relative">
+                            <svg class="w-48 h-48" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="#e5e7eb" stroke-width="10"/>
+                                <circle id="scoreCircle" cx="50" cy="50" r="45" fill="none" stroke="#667eea" stroke-width="10"
+                                    stroke-dasharray="283" stroke-dashoffset="283" stroke-linecap="round"
+                                    style="transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 1s ease-in-out"/>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <div id="scoreNumber" class="text-5xl font-bold text-primary">0</div>
+                                <div class="text-gray-600 text-sm font-medium">out of 100</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="scoreStatus" class="text-2xl font-semibold text-gray-700 mb-6">Calculating...</div>
+
+                    <div class="flex gap-4 justify-center flex-wrap">
+                        <button onclick="exportPDF()" class="px-6 py-3 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors flex items-center gap-2">
+                            <span>📄</span> Export PDF
+                        </button>
+                        <button onclick="exportHTML()" class="px-6 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors flex items-center gap-2">
+                            <span>📊</span> Export HTML
+                        </button>
+                        <button onclick="resetScan()" class="px-6 py-3 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700 transition-colors flex items-center gap-2">
+                            <span>🔄</span> New Scan
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Results Grid -->
+            <div id="resultsGrid" class="grid grid-cols-1 gap-6">
+                <!-- Results will be inserted here dynamically -->
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        let scanResults = null;
+
+        async function startScan() {
+            const target = document.getElementById('target').value.trim();
+            if (!target) {
+                alert('Please enter a target domain or IP address');
+                return;
+            }
+
+            const scanTypes = [];
+            ['network_recon', 'ssl_certificate', 'server_security', 'software_security', 'gdpr', 'pci_dss'].forEach(type => {
+                if (document.getElementById(type).checked) {
+                    scanTypes.push(type);
+                }
+            });
+
+            if (scanTypes.length === 0) {
+                alert('Please select at least one scan type');
+                return;
+            }
+
+            // Hide form, show loading
+            document.getElementById('scanForm').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+
+            try {
+                const response = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ target, scan_types: scanTypes })
+                });
+
+                scanResults = await response.json();
+                displayResults(scanResults);
+            } catch (error) {
+                alert('Error during scan: ' + error.message);
+                resetScan();
+            }
+        }
+
+        function buildNetworkReconDetails(details) {
+            let html = '<div class="space-y-6">';
+
+            // DNS and IP Information
+            if (details.dns_info) {
+                const dns = details.dns_info;
+                html += '<div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl border border-blue-200">';
+                html += '<h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">🌐</span>IP & Network Information</h4>';
+                html += '<div class="grid md:grid-cols-2 gap-4 text-sm">';
+                html += `<div><span class="font-semibold text-gray-700">IP Address:</span> <span class="font-mono text-blue-600 font-bold">${dns.ip_address || 'N/A'}</span></div>`;
+                html += `<div><span class="font-semibold text-gray-700">Hostname:</span> <span class="text-gray-900">${dns.hostname || 'N/A'}</span></div>`;
+                if (dns.reverse_dns && dns.reverse_dns !== 'Not available') {
+                    html += `<div class="md:col-span-2"><span class="font-semibold text-gray-700">Reverse DNS:</span> <span class="text-gray-900 font-mono text-xs">${dns.reverse_dns}</span></div>`;
+                }
+                html += '</div></div>';
+
+                // Hosting Provider
+                if (dns.hosting_provider && !dns.hosting_provider.error) {
+                    const provider = dns.hosting_provider;
+                    html += '<div class="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-xl border border-purple-200">';
+                    html += '<h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">🏢</span>Hosting Provider</h4>';
+                    html += '<div class="grid md:grid-cols-2 gap-3 text-sm">';
+                    html += `<div><span class="font-semibold text-gray-700">Organization:</span> <span class="text-gray-900">${provider.organization || 'Unknown'}</span></div>`;
+                    html += `<div><span class="font-semibold text-gray-700">ISP:</span> <span class="text-gray-900">${provider.isp || 'Unknown'}</span></div>`;
+                    html += `<div><span class="font-semibold text-gray-700">AS Number:</span> <span class="font-mono text-gray-900">${provider.as_number || 'Unknown'}</span></div>`;
+                    html += `<div><span class="font-semibold text-gray-700">AS Name:</span> <span class="text-gray-900">${provider.as_name || 'Unknown'}</span></div>`;
+                    html += '</div></div>';
+                }
+
+                // Geolocation
+                if (dns.geolocation && !dns.geolocation.error) {
+                    const geo = dns.geolocation;
+                    html += '<div class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-xl border border-green-200">';
+                    html += '<h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">🗺️</span>Geolocation</h4>';
+                    html += '<div class="grid md:grid-cols-2 gap-3 text-sm">';
+                    html += `<div class="md:col-span-2"><span class="font-semibold text-gray-700">Location:</span> <span class="text-gray-900">${geo.city}, ${geo.region}, ${geo.country} (${geo.country_code})</span></div>`;
+                    html += `<div><span class="font-semibold text-gray-700">Timezone:</span> <span class="text-gray-900">${geo.timezone}</span></div>`;
+                    if (geo.coordinates) {
+                        html += `<div><span class="font-semibold text-gray-700">Coordinates:</span> <span class="font-mono text-xs text-gray-900">${geo.coordinates.latitude}, ${geo.coordinates.longitude}</span></div>`;
+                    }
+                    html += '</div></div>';
+                }
+            }
+
+            // Open Ports
+            if (details.open_ports && details.open_ports.length > 0) {
+                html += '<div class="bg-gradient-to-r from-amber-50 to-orange-50 p-6 rounded-xl border border-amber-200">';
+                html += `<h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">🔌</span>Open Ports <span class="ml-2 px-3 py-1 bg-amber-200 text-amber-800 rounded-full text-sm font-bold">${details.open_ports.length}</span></h4>`;
+                html += '<div class="overflow-x-auto">';
+                html += '<table class="min-w-full divide-y divide-gray-200">';
+                html += '<thead class="bg-gray-100"><tr><th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Port</th><th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Service</th><th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Version</th></tr></thead>';
+                html += '<tbody class="bg-white divide-y divide-gray-200">';
+
+                details.open_ports.forEach(port => {
+                    const isRisky = [21, 23, 3389, 3306, 5432, 27017].includes(port.port);
+                    const portClass = isRisky ? 'text-red-600 font-bold' : 'text-gray-900 font-semibold';
+                    html += `<tr class="hover:bg-gray-50">`;
+                    html += `<td class="px-4 py-3 whitespace-nowrap"><span class="${portClass} font-mono">${port.port}</span></td>`;
+                    html += `<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${port.service}</td>`;
+                    html += `<td class="px-4 py-3 text-xs text-gray-600 font-mono">${port.version || '-'}</td>`;
+                    html += `</tr>`;
+                });
+
+                html += '</tbody></table></div></div>';
+            }
+
+            // Server Information
+            if (details.server_info && Object.keys(details.server_info).length > 0) {
+                html += '<div class="bg-gradient-to-r from-cyan-50 to-sky-50 p-6 rounded-xl border border-cyan-200">';
+                html += '<h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">⚙️</span>Server Information</h4>';
+                html += '<div class="grid md:grid-cols-2 gap-3 text-sm">';
+                Object.entries(details.server_info).forEach(([key, value]) => {
+                    html += `<div><span class="font-semibold text-gray-700">${key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}:</span> <span class="text-gray-900">${value}</span></div>`;
+                });
+                html += '</div></div>';
+            }
+
+            // Vulnerabilities
+            if (details.vulnerabilities && details.vulnerabilities.length > 0) {
+                html += '<div class="bg-red-50 p-6 rounded-xl border-2 border-red-300">';
+                html += '<h4 class="text-lg font-bold text-red-800 mb-4 flex items-center gap-2"><span class="text-2xl">⚠️</span>Known Vulnerabilities</h4>';
+                details.vulnerabilities.forEach(vuln => {
+                    const severityColors = {
+                        'Critical': 'bg-red-100 border-red-500 text-red-800',
+                        'High': 'bg-orange-100 border-orange-500 text-orange-800',
+                        'Medium': 'bg-yellow-100 border-yellow-500 text-yellow-800',
+                        'Low': 'bg-blue-100 border-blue-500 text-blue-800'
+                    };
+                    const colorClass = severityColors[vuln.severity] || severityColors['Medium'];
+                    html += `<div class="mb-3 p-4 ${colorClass} rounded-lg border-l-4">`;
+                    html += `<div class="font-bold text-sm mb-1">[${vuln.severity}] ${vuln.cve}</div>`;
+                    html += `<div class="text-xs opacity-90">${vuln.description}</div>`;
+                    html += `</div>`;
+                });
+                html += '</div>';
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        function buildSSLCertificateDetails(details) {
+            let html = '<div class="space-y-6">';
+
+            // Certificate Basic Info
+            if (details.certificate) {
+                const cert = details.certificate;
+                html += '<div class="bg-gradient-to-r from-violet-50 to-purple-50 p-6 rounded-xl border border-violet-200">';
+                html += '<h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">📜</span>Certificate Information</h4>';
+                html += '<div class="space-y-2 text-sm">';
+                html += `<div><span class="font-semibold text-gray-700">Domain:</span> <span class="text-purple-600 font-semibold">${cert.domain || 'N/A'}</span></div>`;
+                html += `<div><span class="font-semibold text-gray-700">Serial Number:</span> <span class="font-mono text-xs text-gray-600">${cert.serial_number || 'N/A'}</span></div>`;
+                html += `<div><span class="font-semibold text-gray-700">Signature Algorithm:</span> <span class="text-gray-900">${cert.signature_algorithm || 'N/A'}</span></div>`;
+                if (cert.fingerprint_sha256) {
+                    html += `<div><span class="font-semibold text-gray-700">SHA-256 Fingerprint:</span><br><span class="font-mono text-xs text-gray-600 break-all">${cert.fingerprint_sha256}</span></div>`;
+                }
+                html += '</div></div>';
+            }
+
+            // Issuer
+            if (details.issuer_details) {
+                const issuer = details.issuer_details;
+                html += '<div class="bg-gradient-to-r from-indigo-50 to-blue-50 p-6 rounded-xl border border-indigo-200">';
+                html += '<h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">🏛️</span>Issued By</h4>';
+                html += '<div class="space-y-2 text-sm">';
+                html += `<div><span class="font-semibold text-gray-700">Certificate Authority:</span> <span class="text-indigo-600 font-semibold">${issuer.common_name || 'N/A'}</span></div>`;
+                if (issuer.organization) html += `<div><span class="font-semibold text-gray-700">Organization:</span> <span class="text-gray-900">${issuer.organization}</span></div>`;
+                if (issuer.country) html += `<div><span class="font-semibold text-gray-700">Country:</span> <span class="text-gray-900">${issuer.country}</span></div>`;
+                html += '</div></div>';
+            }
+
+            // Validity
+            if (details.validity) {
+                const validity = details.validity;
+                const statusColor = validity.status === 'Valid' ? 'text-green-600' : 'text-red-600';
+                const bgColor = validity.status === 'Valid' ? 'from-green-50 to-emerald-50 border-green-200' : 'from-red-50 to-pink-50 border-red-200';
+                html += `<div class="bg-gradient-to-r ${bgColor} p-6 rounded-xl border">`;
+                html += '<h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">⏰</span>Validity Period</h4>';
+                html += '<div class="space-y-2 text-sm">';
+                html += `<div><span class="font-semibold text-gray-700">Status:</span> <span class="${statusColor} font-bold text-lg">${validity.status || 'N/A'}</span></div>`;
+                html += `<div><span class="font-semibold text-gray-700">Issued:</span> <span class="text-gray-900">${validity.issued_on || 'N/A'}</span></div>`;
+                html += `<div><span class="font-semibold text-gray-700">Expires:</span> <span class="text-gray-900">${validity.expires_on || 'N/A'}</span></div>`;
+                if (validity.days_until_expiry !== undefined) {
+                    const daysColor = validity.days_until_expiry < 30 ? 'text-red-600' : 'text-green-600';
+                    html += `<div><span class="font-semibold text-gray-700">Days Until Expiry:</span> <span class="${daysColor} font-bold">${validity.days_until_expiry}</span></div>`;
+                }
+                html += '</div></div>';
+            }
+
+            // TLS Protocols
+            if (details.tls_protocols) {
+                const tls = details.tls_protocols;
+                html += '<div class="bg-gradient-to-r from-teal-50 to-cyan-50 p-6 rounded-xl border border-teal-200">';
+                html += '<h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">🔐</span>TLS Configuration</h4>';
+                html += '<div class="space-y-2 text-sm">';
+                html += `<div><span class="font-semibold text-gray-700">Negotiated Protocol:</span> <span class="text-teal-600 font-bold">${tls.negotiated || 'N/A'}</span></div>`;
+                if (tls.supported && tls.supported.length > 0) {
+                    html += `<div><span class="font-semibold text-gray-700">Supported Protocols:</span> <span class="text-gray-900">${tls.supported.join(', ')}</span></div>`;
+                }
+                html += '</div></div>';
+            }
+
+            // Key Info
+            if (details.key_info) {
+                const key = details.key_info;
+                html += '<div class="bg-gradient-to-r from-pink-50 to-rose-50 p-6 rounded-xl border border-pink-200">';
+                html += '<h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">🔑</span>Public Key</h4>';
+                html += '<div class="grid md:grid-cols-3 gap-3 text-sm">';
+                html += `<div><span class="font-semibold text-gray-700">Type:</span> <span class="text-gray-900 font-semibold">${key.type || 'N/A'}</span></div>`;
+                html += `<div><span class="font-semibold text-gray-700">Size:</span> <span class="text-gray-900 font-semibold">${key.size || 'N/A'} bits</span></div>`;
+                const strengthColor = key.strength === 'Strong' ? 'text-green-600' : key.strength === 'Adequate' ? 'text-yellow-600' : 'text-red-600';
+                html += `<div><span class="font-semibold text-gray-700">Strength:</span> <span class="${strengthColor} font-bold">${key.strength || 'N/A'}</span></div>`;
+                html += '</div></div>';
+            }
+
+            // Certificate Chain
+            if (details.chain) {
+                const chain = details.chain;
+                const trustColor = chain.trusted ? 'from-green-50 to-emerald-50 border-green-200' : 'from-red-50 to-pink-50 border-red-200';
+                html += `<div class="bg-gradient-to-r ${trustColor} p-6 rounded-xl border">`;
+                html += '<h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">🔗</span>Certificate Chain</h4>';
+                html += '<div class="space-y-3 text-sm">';
+                html += `<div class="flex gap-4"><span class="font-semibold text-gray-700">Length:</span> <span class="text-gray-900">${chain.length || 'N/A'} certificate(s)</span></div>`;
+                html += `<div class="flex gap-4"><span class="font-semibold text-gray-700">Trusted:</span> <span class="font-bold ${chain.trusted ? 'text-green-600' : 'text-red-600'}">${chain.trusted ? 'Yes ✓' : 'No ✗'}</span></div>`;
+                html += `<div class="flex gap-4"><span class="font-semibold text-gray-700">Validation:</span> <span class="text-gray-900">${chain.validation_status || 'N/A'}</span></div>`;
+
+                if (chain.certificates && chain.certificates.length > 0) {
+                    html += '<div class="mt-4 space-y-2">';
+                    html += '<div class="font-semibold text-gray-700 mb-2">Chain Details:</div>';
+                    chain.certificates.forEach((cert, idx) => {
+                        html += `<div class="bg-white p-3 rounded-lg border-l-4 border-blue-400">`;
+                        html += `<div class="font-semibold text-sm text-blue-600">[${idx}] ${cert.type}</div>`;
+                        if (cert.subject && cert.subject.common_name) {
+                            html += `<div class="text-xs text-gray-600 mt-1">Subject: ${cert.subject.common_name}</div>`;
+                        }
+                        if (cert.issuer && cert.issuer.common_name) {
+                            html += `<div class="text-xs text-gray-600">Issuer: ${cert.issuer.common_name}</div>`;
+                        }
+                        html += `</div>`;
+                    });
+                    html += '</div>';
+                }
+                html += '</div></div>';
+            }
+
+            // Extensions - SANs
+            if (details.extensions && details.extensions.subject_alternative_names) {
+                const sans = details.extensions.subject_alternative_names;
+                if (sans.length > 0) {
+                    html += '<div class="bg-gradient-to-r from-slate-50 to-gray-50 p-6 rounded-xl border border-slate-200">';
+                    html += `<h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">📋</span>Subject Alternative Names <span class="ml-2 px-3 py-1 bg-slate-200 text-slate-800 rounded-full text-sm">${sans.length}</span></h4>`;
+                    html += '<div class="max-h-48 overflow-y-auto bg-white p-4 rounded-lg border border-gray-200">';
+                    html += '<div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs font-mono">';
+                    sans.slice(0, 30).forEach(san => {
+                        html += `<div class="text-gray-700 py-1 px-2 bg-gray-50 rounded">${san}</div>`;
+                    });
+                    if (sans.length > 30) {
+                        html += `<div class="col-span-2 text-center text-gray-500 italic py-2">... and ${sans.length - 30} more domains</div>`;
+                    }
+                    html += '</div></div></div>';
+                }
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        function displayResults(results) {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('results').classList.remove('hidden');
+
+            // Display overall score with animation
+            const scoreNumber = document.getElementById('scoreNumber');
+            const scoreStatus = document.getElementById('scoreStatus');
+            const score = results.overall_score;
+
+            // Animate score
+            let currentScore = 0;
+            const increment = score / 50;
+            const timer = setInterval(() => {
+                currentScore += increment;
+                if (currentScore >= score) {
+                    currentScore = score;
+                    clearInterval(timer);
+                }
+                scoreNumber.textContent = Math.round(currentScore);
+            }, 20);
+
+            scoreStatus.textContent = results.status;
+
+            // Animate circle
+            const circle = document.getElementById('scoreCircle');
+            const circumference = 283;
+            const offset = circumference - (score / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+
+            // Color based on score
+            if (score >= 90) circle.style.stroke = '#10b981';
+            else if (score >= 75) circle.style.stroke = '#3b82f6';
+            else if (score >= 50) circle.style.stroke = '#f59e0b';
+            else circle.style.stroke = '#ef4444';
+
+            // Display individual results
+            const resultsGrid = document.getElementById('resultsGrid');
+            resultsGrid.innerHTML = '';
+
+            for (const [category, result] of Object.entries(results.results)) {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl shadow-xl p-6 hover:shadow-2xl transition-all duration-300';
+
+                const title = category.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+                // Build detailed information HTML
+                let detailsHTML = '';
+
+                // Network Reconnaissance Details
+                if (category === 'network_reconnaissance' && result.details) {
+                    detailsHTML += buildNetworkReconDetails(result.details);
+                }
+
+                // SSL Certificate Details
+                if (category === 'ssl_certificate' && result.details) {
+                    detailsHTML += buildSSLCertificateDetails(result.details);
+                }
+
+                let issuesHTML = '';
+                if (result.issues && result.issues.length > 0) {
+                    issuesHTML = '<div class="mt-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg">';
+                    issuesHTML += '<div class="font-bold text-red-800 mb-2 flex items-center gap-2"><span>⚠️</span>Issues Found</div>';
+                    issuesHTML += '<ul class="space-y-1">';
+                    result.issues.forEach(issue => {
+                        issuesHTML += `<li class="text-sm text-red-700 flex items-start gap-2"><span class="text-red-500">•</span><span>${issue}</span></li>`;
+                    });
+                    issuesHTML += '</ul></div>';
+                }
+
+                let warningsHTML = '';
+                if (result.warnings && result.warnings.length > 0) {
+                    warningsHTML = '<div class="mt-4 bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-r-lg">';
+                    warningsHTML += '<div class="font-bold text-yellow-800 mb-2 flex items-center gap-2"><span>⚡</span>Warnings</div>';
+                    warningsHTML += '<ul class="space-y-1">';
+                    result.warnings.forEach(warning => {
+                        warningsHTML += `<li class="text-sm text-yellow-700 flex items-start gap-2"><span class="text-yellow-500">•</span><span>${warning}</span></li>`;
+                    });
+                    warningsHTML += '</ul></div>';
+                }
+
+                let checksPassedHTML = '';
+                if (result.checks_passed !== undefined && result.total_checks !== undefined) {
+                    checksPassedHTML = `
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <span class="font-semibold text-gray-700">Checks Passed</span>
+                            <span class="font-bold text-gray-900">${result.checks_passed}/${result.total_checks}</span>
+                        </div>
+                    `;
+                }
+
+                const scoreColor = result.score >= 90 ? 'text-green-600' : result.score >= 75 ? 'text-blue-600' : result.score >= 50 ? 'text-yellow-600' : 'text-red-600';
+                const statusBgColor = result.score >= 90 ? 'bg-green-100 text-green-800' : result.score >= 75 ? 'bg-blue-100 text-blue-800' : result.score >= 50 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800';
+
+                card.innerHTML = `
+                    <div class="border-b border-gray-200 pb-4 mb-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">${title}</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="text-center p-3 bg-gray-50 rounded-lg">
+                                <div class="text-3xl font-bold ${scoreColor}">${result.score}</div>
+                                <div class="text-xs text-gray-600 mt-1">Score</div>
+                            </div>
+                            <div class="text-center p-3 bg-gray-50 rounded-lg">
+                                <div class="text-sm font-bold ${statusBgColor} px-3 py-1 rounded-full inline-block">${result.status}</div>
+                                <div class="text-xs text-gray-600 mt-1">Status</div>
+                            </div>
+                            ${result.checks_passed !== undefined ? `
+                            <div class="text-center p-3 bg-gray-50 rounded-lg">
+                                <div class="text-2xl font-bold text-gray-900">${result.checks_passed}/${result.total_checks}</div>
+                                <div class="text-xs text-gray-600 mt-1">Checks</div>
+                            </div>` : ''}
+                            <div class="text-center p-3 bg-gray-50 rounded-lg">
+                                <div class="text-2xl font-bold ${result.issues_count > 0 ? 'text-red-600' : 'text-green-600'}">${result.issues_count}</div>
+                                <div class="text-xs text-gray-600 mt-1">Issues</div>
+                            </div>
+                        </div>
+                    </div>
+                    ${detailsHTML}
+                    ${issuesHTML}
+                    ${warningsHTML}
+                `;
+
+                resultsGrid.appendChild(card);
+            }
+        }
+
+        async function exportPDF() {
+            if (!scanResults) return;
+
+            try {
+                const response = await fetch('/api/export/pdf', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(scanResults)
+                });
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `compliance_report_${Date.now()}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            } catch (error) {
+                alert('Error exporting PDF: ' + error.message);
+            }
+        }
+
+        async function exportHTML() {
+            if (!scanResults) return;
+
+            try {
+                const response = await fetch('/api/export/html', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(scanResults)
+                });
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `compliance_report_${Date.now()}.html`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            } catch (error) {
+                alert('Error exporting HTML: ' + error.message);
+            }
+        }
+
+        function resetScan() {
+            document.getElementById('scanForm').classList.remove('hidden');
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('results').classList.add('hidden');
+            scanResults = null;
+        }
+    </script>
+</body>
+</html>
