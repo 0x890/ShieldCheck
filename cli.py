@@ -74,7 +74,7 @@ class CLIScanner:
     def _create_parser(self) -> argparse.ArgumentParser:
         """Create and configure argument parser."""
         parser = argparse.ArgumentParser(
-            description='Security Compliance Scanner for CI/CD Integration',
+            description='ShieldCheck - Security Compliance Scanner for CI/CD Integration',
             formatter_class=argparse.RawDescriptionHelpFormatter,
             epilog=__doc__
         )
@@ -259,7 +259,7 @@ class CLIScanner:
         """Format results as human-readable text."""
         output = []
         output.append("=" * 60)
-        output.append("Security Compliance Scan Results")
+        output.append("ShieldCheck Scan Results")
         output.append("=" * 60)
         output.append(f"Target: {results['target']}")
         output.append(f"Timestamp: {results['timestamp']}")
@@ -299,8 +299,8 @@ class CLIScanner:
 
         xml_lines = [
             '<?xml version="1.0" encoding="UTF-8"?>',
-            f'<testsuites name="Security Compliance Scan" tests="{test_count}" failures="{failure_count}" time="0">',
-            f'  <testsuite name="Compliance Tests for {results["target"]}" tests="{test_count}" failures="{failure_count}">',
+            f'<testsuites name="ShieldCheck Scan" tests="{test_count}" failures="{failure_count}" time="0">',
+            f'  <testsuite name="ShieldCheck Tests for {results["target"]}" tests="{test_count}" failures="{failure_count}">',
         ]
 
         for module_name, module_data in results.get('results', {}).items():

@@ -1,9 +1,10 @@
 version: '3.8'
 
 services:
-  compliance-tool:
+  shieldcheck:
     build: .
-    container_name: compliance-scanner
+    container_name: shieldcheck
+    image: shieldcheck:latest
     ports:
       - "5000:5000"
     environment:
@@ -11,8 +12,8 @@ services:
       - PYTHONUNBUFFERED=1
     restart: unless-stopped
     networks:
-      - compliance-net
+      - shieldcheck-net
 
 networks:
-  compliance-net:
+  shieldcheck-net:
     driver: bridge

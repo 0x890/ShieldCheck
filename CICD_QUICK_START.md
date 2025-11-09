@@ -1,6 +1,6 @@
 # CI/CD Integration Quick Start Guide
 
-This guide will help you quickly integrate the Security Compliance Scanner into your CI/CD pipeline.
+This guide will help you quickly integrate ShieldCheck into your CI/CD pipeline.
 
 ## Installation
 

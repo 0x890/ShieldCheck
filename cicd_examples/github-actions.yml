@@ -117,20 +117,33 @@ jobs:
 # Alternative: Using Docker
 # Uncomment this job and comment out the above if you prefer using Docker
 
-# compliance-scan-docker:
-#   runs-on: ubuntu-latest
-#
-#   steps:
+  compliance-scan-docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pull ShieldCheck image
+        run: docker pull 0x890/shieldcheck:v0.1
+
+      - name: Run compliance scan in Docker
+        env:
+          TARGET_DOMAIN: ${{ secrets.TARGET_DOMAIN || github.event.inputs.target || 'example.com' }}
+        run: |
+          docker run --rm \
+            0x890/shieldcheck:v0.1 \
+            python cli.py --target "$TARGET_DOMAIN" --threshold 75 --format junit --output /app/compliance-results.xml --verbose
+
+      - name: Copy results from container (if needed)
+        run: |
+          # Extract results from container if you need to publish them
+          # docker cp <container_id>:/app/compliance-results.xml ./compliance-results.xml
+          echo "Results generated inside container"
+
+# Or build from source:
 #     - name: Checkout code
 #       uses: actions/checkout@v3
 #
 #     - name: Build Docker image
-#       run: docker build -t compliance-scanner .
+#       run: docker build -t shieldcheck .
 #
-#     - name: Run compliance scan in Docker
-#       env:
-#         TARGET_DOMAIN: ${{ secrets.TARGET_DOMAIN }}
-#       run: |
-#         docker run --rm \
-#           compliance-scanner \
-#           python cli.py --target "$TARGET_DOMAIN" --threshold 75 --verbose
+#     - name: Run compliance scan
+#       run: docker run --rm shieldcheck python cli.py --target "$TARGET_DOMAIN" --threshold 75

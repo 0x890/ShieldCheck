@@ -116,13 +116,22 @@ compliance-scan-docker:
     - docker:dind
 
   before_script:
-    - docker build -t compliance-scanner .
+    # Pull from Docker Hub
+    - docker pull 0x890/shieldcheck:v0.1
+    # Or build from source:
+    # - docker build -t shieldcheck .
 
   script:
     - |
       docker run --rm \
-        compliance-scanner \
-        python cli.py --target "${TARGET_DOMAIN}" --threshold ${COMPLIANCE_THRESHOLD} --verbose
+        0x890/shieldcheck:v0.1 \
+        python cli.py --target "${TARGET_DOMAIN}" --threshold ${COMPLIANCE_THRESHOLD} --format junit --output /app/compliance-results.xml --verbose
+
+  artifacts:
+    when: always
+    reports:
+      junit: compliance-results.xml
+    expire_in: 30 days
 
   only:
     - main

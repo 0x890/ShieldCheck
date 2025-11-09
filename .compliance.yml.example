@@ -1,4 +1,4 @@
-# Compliance Scanner Configuration File
+# ShieldCheck Configuration File
 # Copy this file to .compliance.yml and customize for your needs
 
 # Target domain or IP address to scan

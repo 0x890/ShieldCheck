@@ -1,4 +1,4 @@
-# Security Compliance Scanner
+# ShieldCheck
 
 A comprehensive security scanning and compliance assessment tool that helps you monitor SSL/TLS certificates, network security, server configurations, and compliance with GDPR and PCI DSS standards.
 
@@ -19,7 +19,7 @@ A comprehensive security scanning and compliance assessment tool that helps you 
 1. Clone the repository:
 ```bash
 git clone <repository-url>
-cd compliance-tool
+cd shieldcheck
 ```
 
 2. Install dependencies:
@@ -38,10 +38,14 @@ python app.py
 
 ```bash
 # Build the image
-docker build -t compliance-scanner .
+docker build -t shieldcheck .
 
 # Run with docker-compose
 docker-compose up
+
+# Or pull from Docker Hub
+docker pull yourusername/shieldcheck:latest
+docker run -p 5000:5000 yourusername/shieldcheck:latest
 ```
 
 ## Usage
@@ -454,7 +458,7 @@ python test_network_recon.py
 ### Project Structure
 
 ```
-compliance-tool/
+shieldcheck/
 ├── app.py                 # Flask web application
 ├── scanner.py            # Core scanning engine
 ├── cli.py                # Command-line interface

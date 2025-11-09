@@ -4,7 +4,10 @@
       "Bash(pip install:*)",
       "Bash(python test_ssl.py:*)",
       "Bash(python:*)",
-      "Bash(timeout 90 python:*)"
+      "Bash(timeout 90 python:*)",
+      "Bash(find:*)",
+      "Bash(docker-compose down:*)",
+      "Bash(docker-compose up:*)"
     ],
     "deny": [],
     "ask": []

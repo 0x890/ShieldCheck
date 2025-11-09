@@ -1,6 +1,6 @@
 # CI/CD Integration Examples
 
-This directory contains example configuration files for integrating the Compliance Scanner into various CI/CD platforms.
+This directory contains example configuration files for integrating ShieldCheck into various CI/CD platforms.
 
 ## Quick Start
 
@@ -203,10 +203,21 @@ All examples include optional Docker-based scanning. Benefits:
 - Isolated dependencies
 - Easier debugging
 
-Build and run:
+### Using Pre-built Docker Image
+
+Pull and run the official ShieldCheck image:
 ```bash
-docker build -t compliance-scanner .
-docker run --rm compliance-scanner \
+docker pull 0x890/shieldcheck:v0.1
+docker run --rm 0x890/shieldcheck:v0.1 \
+  python cli.py --target example.com --threshold 75 --verbose
+```
+
+### Building from Source
+
+Build your own image:
+```bash
+docker build -t shieldcheck .
+docker run --rm shieldcheck \
   python cli.py --target example.com --threshold 75
 ```
 
